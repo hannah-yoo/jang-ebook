@@ -1,9 +1,11 @@
 /* ==========================================================================
    장, 장, 장. — 이북 미리보기 (app.js)
 
-   각 쪽은 미리 만들어 둔 고화질 쪽 이미지(2480×3508, 300 DPI 상당, JPEG 품질 94 · 4:4:4)를
-   <canvas>에 직접 그려 보여 줍니다. 캔버스 내부 픽셀은 화면의 devicePixelRatio(최대 3)까지
-   반영해 레티나·모바일 화면에서도 쪽 이미지를 선명하게 그립니다.
+   각 쪽은 미리 만들어 둔 고화질 쪽 이미지(내지 2480×3508, 300 DPI 상당, JPEG 품질 94 · 4:4:4)를
+   <canvas>에 직접 그려 보여 줍니다. 앞·뒷표지는 문짝처럼 세로로 긴 비율이라, 쪽마다 실제 이미지의
+   naturalWidth / naturalHeight 비율에 맞춰 캔버스 표시 크기와 내부 픽셀을 계산합니다.
+   캔버스 내부 픽셀은 화면의 devicePixelRatio(최대 3)까지 반영해 레티나·모바일 화면에서도
+   쪽 이미지를 선명하게 그립니다.
    <iframe> 임베드 · <img> 태그 노출 · PDF 링크는 쓰지 않습니다.
    쪽 위에는 투명 보호 오버레이를 두고 다운로드·캡처·인쇄·복사를 막습니다.
    ========================================================================== */
@@ -11,9 +13,9 @@
   'use strict';
 
   var VOLUMES = [
-    { id: 1, label: '1장 서랍장', pages: 13, dir: 'pages/vol-1/' },
-    { id: 2, label: '2장 커피장', pages: 13, dir: 'pages/vol-2/' },
-    { id: 3, label: '3장 옷장', pages: 13, dir: 'pages/vol-3/' }
+    { id: 1, label: '1장 서랍장', pages: 15, dir: 'pages/vol-1/' },
+    { id: 2, label: '2장 커피장', pages: 15, dir: 'pages/vol-2/' },
+    { id: 3, label: '3장 옷장', pages: 15, dir: 'pages/vol-3/' }
   ];
 
   var ZOOM_STEPS = [1, 1.25, 1.5, 2, 2.5, 3, 4];
@@ -22,7 +24,7 @@
   var MAX_DPR = 3;            /* 레티나(3x) 화면까지 기기 픽셀을 그대로 채움 */
   var LOAD_TIMEOUT_MS = 60000;  /* 느린 연결에서 쪽이 영영 어둡게 남지 않도록 (고화질 쪽 1–4MB 기준) */
   var COPY_LINE = '© 에디터 H · 무단 복제 및 배포 금지';
-  var PAGE_W = 2480;          /* 쪽 이미지 기본 크기 (2480×3508, A4 300 DPI 상당) */
+  var PAGE_W = 2480;          /* 이미지 크기를 읽기 전에만 쓰는 내지 기본 크기 (2480×3508, A4 300 DPI 상당) */
   var PAGE_H = 3508;
 
   function $(id) { return document.getElementById(id); }
@@ -80,7 +82,7 @@
 
   var imgCache = new Map();   /* 'vol:page' -> Promise<HTMLImageElement> */
 
-  var IMG_VERSION = 'v10';   /* 고화질 쪽 이미지 교체 시 브라우저 캐시를 건너뛰도록 */
+  var IMG_VERSION = 'v11';   /* 고화질 쪽 이미지 교체 시 브라우저 캐시를 건너뛰도록 */
 
   function pageSrc(volIdx, pageNum) {
     return VOLUMES[volIdx].dir + pad2(pageNum) + '.jpg?' + IMG_VERSION;
@@ -194,7 +196,7 @@
       state.fitScale = fit;
 
       var cssW = Math.max(1, Math.round(state.ptW * fit * state.zoom));
-      var cssH = Math.max(1, Math.round(state.ptH * fit * state.zoom));
+      var cssH = Math.max(1, Math.round(cssW * state.ptH / state.ptW));
 
       els.frame.style.width = cssW + 'px';
       els.frame.style.height = cssH + 'px';
@@ -348,7 +350,7 @@
 
   function applyFrameSize(z) {
     var cssW = Math.max(1, Math.round(state.ptW * state.fitScale * z));
-    var cssH = Math.max(1, Math.round(state.ptH * state.fitScale * z));
+    var cssH = Math.max(1, Math.round(cssW * state.ptH / state.ptW));
     els.frame.style.width = cssW + 'px';
     els.frame.style.height = cssH + 'px';
     els.stageWrap.style.setProperty('--page-w', cssW + 'px');

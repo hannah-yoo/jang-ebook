@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body ondragstart="return false" oncontextmenu="return false">
 
@@ -80,11 +80,11 @@
 
       <div class="page-jump" id="pageJump">
         <button type="button" class="page-ind" id="pageInd" aria-haspopup="dialog" aria-expanded="false" aria-label="쪽 번호를 입력해 이동">
-          <span id="pageNow">1</span><span class="slash">/</span><span id="pageTotal">13</span>
+          <span id="pageNow">1</span><span class="slash">/</span><span id="pageTotal">15</span>
         </button>
         <form class="jump-form" id="jumpForm" hidden>
           <label class="sr-only" for="jumpInput">이동할 쪽 번호</label>
-          <input id="jumpInput" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="13" value="1" autocomplete="off">
+          <input id="jumpInput" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="15" value="1" autocomplete="off">
           <button type="submit" class="jump-go">이동</button>
           <button type="button" class="jump-close" id="jumpClose" aria-label="닫기">×</button>
         </form>
@@ -105,6 +105,6 @@
 
   <p class="sr-only" id="live" role="status" aria-live="polite"></p>
 
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>
