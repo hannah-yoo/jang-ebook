@@ -1,7 +1,9 @@
 /* ==========================================================================
    장, 장, 장. — 이북 미리보기 (app.js)
 
-   각 쪽은 미리 만들어 둔 180 DPI 쪽 이미지를 <canvas>에 직접 그려 보여 줍니다.
+   각 쪽은 미리 만들어 둔 고화질 쪽 이미지(2480×3508, 300 DPI 상당, JPEG 품질 94 · 4:4:4)를
+   <canvas>에 직접 그려 보여 줍니다. 캔버스 내부 픽셀은 화면의 devicePixelRatio(최대 3)까지
+   반영해 레티나·모바일 화면에서도 쪽 이미지를 선명하게 그립니다.
    <iframe> 임베드 · <img> 태그 노출 · PDF 링크는 쓰지 않습니다.
    쪽 위에는 투명 보호 오버레이를 두고 다운로드·캡처·인쇄·복사를 막습니다.
    ========================================================================== */
@@ -17,11 +19,11 @@
   var ZOOM_STEPS = [1, 1.25, 1.5, 2, 2.5, 3, 4];
   var MAX_ZOOM = ZOOM_STEPS[ZOOM_STEPS.length - 1];
   var MAX_CANVAS_PX = 4096;   /* 모바일 캔버스 한도 */
-  var MAX_DPR = 2;
+  var MAX_DPR = 3;            /* 레티나(3x) 화면까지 기기 픽셀을 그대로 채움 */
   var LOAD_TIMEOUT_MS = 30000;  /* 느린 연결에서 쪽이 영영 어둡게 남지 않도록 */
   var COPY_LINE = '© 에디터 H · 무단 복제 및 배포 금지';
-  var PAGE_W = 2105;          /* 쪽 이미지 기본 크기 (180 DPI, A4) */
-  var PAGE_H = 2977;
+  var PAGE_W = 2480;          /* 쪽 이미지 기본 크기 (2480×3508, A4 300 DPI 상당) */
+  var PAGE_H = 3508;
 
   function $(id) { return document.getElementById(id); }
   function pad2(n) { return n < 10 ? '0' + n : String(n); }
@@ -137,6 +139,37 @@
      쪽 그리기
      ------------------------------------------------------------------ */
 
+  /* 쪽 이미지를 캔버스에 그립니다. 큰 이미지를 화면 크기로 크게 줄일 때는
+     절반씩 나눠 줄여(계단식 다운샘플링) 가장자리 계단 현상과 흐림을 막습니다. */
+  function drawPage(ctx, img, cw, ch) {
+    var tw = img.naturalWidth || img.width;
+    var th = img.naturalHeight || img.height;
+    if (!tw || !th || tw < cw * 2 || th < ch * 2) {
+      ctx.drawImage(img, 0, 0, cw, ch);
+      return;
+    }
+    var a = document.createElement('canvas');
+    var b = document.createElement('canvas');
+    var ca = a.getContext('2d', { alpha: false });
+    var cb = b.getContext('2d', { alpha: false });
+    var src = img, dst = a, dctx = ca;
+    while (tw >= cw * 2 && th >= ch * 2) {
+      var nw = Math.max(cw, Math.round(tw / 2));
+      var nh = Math.max(ch, Math.round(th / 2));
+      dst.width = nw;
+      dst.height = nh;
+      dctx.imageSmoothingEnabled = true;
+      dctx.imageSmoothingQuality = 'high';
+      dctx.fillStyle = '#FAF8F4';
+      dctx.fillRect(0, 0, nw, nh);
+      dctx.drawImage(src, 0, 0, nw, nh);
+      src = dst;
+      if (dst === a) { dst = b; dctx = cb; } else { dst = a; dctx = ca; }
+      tw = nw; th = nh;
+    }
+    ctx.drawImage(src, 0, 0, cw, ch);
+  }
+
   function renderPage() {
     if (state.concealed) return Promise.resolve(false);
     var serial = ++state.renderSerial;
@@ -185,7 +218,7 @@
       ctx.imageSmoothingQuality = 'high';
       ctx.fillStyle = '#FAF8F4';
       ctx.fillRect(0, 0, cw, ch);
-      ctx.drawImage(img, 0, 0, cw, ch);
+      drawPage(ctx, img, cw, ch);
 
       canvas.classList.add('is-ready');
       els.stageWrap.classList.remove('is-page-loading');
