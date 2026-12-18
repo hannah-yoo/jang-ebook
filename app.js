@@ -18,6 +18,7 @@
   var MAX_ZOOM = ZOOM_STEPS[ZOOM_STEPS.length - 1];
   var MAX_CANVAS_PX = 4096;   /* 모바일 캔버스 한도 */
   var MAX_DPR = 2;
+  var LOAD_TIMEOUT_MS = 30000;  /* 느린 연결에서 쪽이 영영 어둡게 남지 않도록 */
   var COPY_LINE = '© 에디터 H · 무단 복제 및 배포 금지';
   var PAGE_W = 2105;          /* 쪽 이미지 기본 크기 (180 DPI, A4) */
   var PAGE_H = 2977;
@@ -89,8 +90,13 @@
     img.decoding = 'async';
     img.draggable = false;
     var p = new Promise(function (resolve, reject) {
-      img.onload = function () { resolve(img); };
+      var timer = window.setTimeout(function () {
+        imgCache.delete(key);
+        reject(new Error('쪽 이미지 응답이 없어요: ' + key));
+      }, LOAD_TIMEOUT_MS);
+      img.onload = function () { window.clearTimeout(timer); resolve(img); };
       img.onerror = function () {
+        window.clearTimeout(timer);
         imgCache.delete(key);
         reject(new Error('쪽 이미지를 불러오지 못했어요: ' + key));
       };
