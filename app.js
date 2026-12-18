@@ -64,6 +64,8 @@
     pageCount: 0,
     zoom: 1,
     fitScale: 1,
+    fitBoxW: PAGE_W,
+    fitBoxH: PAGE_H,
     ptW: PAGE_W,
     ptH: PAGE_H,
     renderSerial: 0,
@@ -174,6 +176,32 @@
     ctx.drawImage(src, 0, 0, cw, ch);
   }
 
+  /* 실제 이미지의 가로세로 비율과 무대 크기(state.fitBoxW/H)에 맞춰 캔버스의
+     표시 크기를 계산합니다. 비율을 지키면서 어느 한 변이 한계에 닿으면
+     나머지 변을 같은 비율로 맞춥니다(쪽마다 비율이 달라도 찌그러지지 않음). */
+  function frameSizeFor(z) {
+    var w = state.ptW, h = state.ptH;
+    var boxW = Math.max(1, Math.round(state.fitBoxW * z));
+    var boxH = Math.max(1, Math.round(state.fitBoxH * z));
+    var cssW, cssH;
+    if (w / h >= state.fitBoxW / state.fitBoxH) {
+      cssW = boxW;
+      cssH = Math.max(1, Math.round(cssW * h / w));
+      if (cssH > boxH) {
+        cssH = boxH;
+        cssW = Math.max(1, Math.round(cssH * w / h));
+      }
+    } else {
+      cssH = boxH;
+      cssW = Math.max(1, Math.round(cssH * w / h));
+      if (cssW > boxW) {
+        cssW = boxW;
+        cssH = Math.max(1, Math.round(cssW * h / w));
+      }
+    }
+    return { w: cssW, h: cssH };
+  }
+
   function renderPage() {
     if (state.concealed) return Promise.resolve(false);
     var serial = ++state.renderSerial;
@@ -190,13 +218,13 @@
       var cs = window.getComputedStyle(els.stage);
       var padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
       var padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-      var availW = Math.max(80, els.stage.clientWidth - padX);
-      var availH = Math.max(80, els.stage.clientHeight - padY);
-      var fit = Math.min(availW / state.ptW, availH / state.ptH);
-      state.fitScale = fit;
+      state.fitBoxW = Math.max(80, Math.floor(els.stage.clientWidth - padX));
+      state.fitBoxH = Math.max(80, Math.floor(els.stage.clientHeight - padY));
+      state.fitScale = Math.min(state.fitBoxW / state.ptW, state.fitBoxH / state.ptH);
 
-      var cssW = Math.max(1, Math.round(state.ptW * fit * state.zoom));
-      var cssH = Math.max(1, Math.round(cssW * state.ptH / state.ptW));
+      var size = frameSizeFor(state.zoom);
+      var cssW = size.w;
+      var cssH = size.h;
 
       els.frame.style.width = cssW + 'px';
       els.frame.style.height = cssH + 'px';
@@ -349,8 +377,9 @@
      ------------------------------------------------------------------ */
 
   function applyFrameSize(z) {
-    var cssW = Math.max(1, Math.round(state.ptW * state.fitScale * z));
-    var cssH = Math.max(1, Math.round(cssW * state.ptH / state.ptW));
+    var size = frameSizeFor(z);
+    var cssW = size.w;
+    var cssH = size.h;
     els.frame.style.width = cssW + 'px';
     els.frame.style.height = cssH + 'px';
     els.stageWrap.style.setProperty('--page-w', cssW + 'px');
