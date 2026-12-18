@@ -80,8 +80,10 @@
 
   var imgCache = new Map();   /* 'vol:page' -> Promise<HTMLImageElement> */
 
+  var IMG_VERSION = 'v10';   /* 고화질 쪽 이미지 교체 시 브라우저 캐시를 건너뛰도록 */
+
   function pageSrc(volIdx, pageNum) {
-    return VOLUMES[volIdx].dir + pad2(pageNum) + '.jpg';
+    return VOLUMES[volIdx].dir + pad2(pageNum) + '.jpg?' + IMG_VERSION;
   }
 
   function loadImage(volIdx, pageNum) {
