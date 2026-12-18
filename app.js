@@ -376,6 +376,7 @@
   function openJump() {
     if (!state.pageCount) return;
     els.jumpForm.hidden = false;
+    document.documentElement.classList.add('is-jumping');
     els.pageInd.setAttribute('aria-expanded', 'true');
     els.jumpInput.max = String(state.pageCount);
     els.jumpInput.value = String(state.page);
@@ -387,6 +388,7 @@
   function closeJump() {
     if (!els.jumpForm) return;
     els.jumpForm.hidden = true;
+    document.documentElement.classList.remove('is-jumping');
     els.pageInd.setAttribute('aria-expanded', 'false');
   }
 
