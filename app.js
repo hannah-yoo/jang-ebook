@@ -20,7 +20,7 @@
   var MAX_ZOOM = ZOOM_STEPS[ZOOM_STEPS.length - 1];
   var MAX_CANVAS_PX = 4096;   /* 모바일 캔버스 한도 */
   var MAX_DPR = 3;            /* 레티나(3x) 화면까지 기기 픽셀을 그대로 채움 */
-  var LOAD_TIMEOUT_MS = 30000;  /* 느린 연결에서 쪽이 영영 어둡게 남지 않도록 */
+  var LOAD_TIMEOUT_MS = 60000;  /* 느린 연결에서 쪽이 영영 어둡게 남지 않도록 (고화질 쪽 1–4MB 기준) */
   var COPY_LINE = '© 에디터 H · 무단 복제 및 배포 금지';
   var PAGE_W = 2480;          /* 쪽 이미지 기본 크기 (2480×3508, A4 300 DPI 상당) */
   var PAGE_H = 3508;
