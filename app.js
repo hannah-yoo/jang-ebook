@@ -36,9 +36,8 @@
     retryBtn: $('retryBtn'),
     privacy: $('privacy'),
     resumeBtn: $('resumeBtn'),
-    hint: $('hint'),
-    prevBtn: $('prevBtn'),
-    nextBtn: $('nextBtn'),
+    navPrev: Array.prototype.slice.call(document.querySelectorAll('[data-nav="prev"]')),
+    navNext: Array.prototype.slice.call(document.querySelectorAll('[data-nav="next"]')),
     pageInd: $('pageInd'),
     pageJump: $('pageJump'),
     pageNow: $('pageNow'),
@@ -65,8 +64,7 @@
     renderSerial: 0,
     loadSerial: 0,
     concealed: false,
-    booted: false,
-    hintShown: false
+    booted: false
   };
 
   var volLastPage = [1, 1, 1];
@@ -160,6 +158,7 @@
       els.frame.style.width = cssW + 'px';
       els.frame.style.height = cssH + 'px';
       els.frame.classList.toggle('is-zoomed', state.zoom > 1.001);
+      els.stageWrap.classList.toggle('is-zoomed', state.zoom > 1.001);
       els.canvas.style.width = cssW + 'px';
       els.canvas.style.height = cssH + 'px';
 
@@ -184,10 +183,7 @@
       canvas.classList.add('is-ready');
       els.stageWrap.classList.remove('is-page-loading');
       hideLoader();
-      if (!state.booted) {
-        state.booted = true;
-        maybeShowHint();
-      }
+      state.booted = true;
       pruneCache(vol, pageNum);
       updateUI();
 
@@ -273,11 +269,12 @@
     els.pageNow.textContent = String(state.page);
     els.pageTotal.textContent = total ? String(total) : '–';
     els.jumpInput.max = String(total || 1);
-    els.prevBtn.disabled = !total || state.page <= 1;
-    els.nextBtn.disabled = !total || state.page >= total;
+    els.navPrev.forEach(function (b) { b.disabled = !total || state.page <= 1; });
+    els.navNext.forEach(function (b) { b.disabled = !total || state.page >= total; });
     els.zoomOut.disabled = state.zoom <= 1.001;
     els.zoomIn.disabled = state.zoom >= MAX_ZOOM - 0.001;
     els.fitBtn.setAttribute('aria-pressed', state.zoom <= 1.001 ? 'true' : 'false');
+    els.fitBtn.hidden = state.zoom <= 1.001;
     els.zoomLabel.textContent = state.zoom <= 1.001 ? '맞춤' : Math.round(state.zoom * 100) + '%';
     if (document.activeElement !== els.jumpInput) els.jumpInput.value = String(state.page);
     els.live.textContent = VOLUMES[state.vol].label + ' ' + state.page + '쪽' + (total ? ', 전체 ' + total + '쪽' : '');
@@ -315,6 +312,7 @@
     els.canvas.style.width = cssW + 'px';
     els.canvas.style.height = cssH + 'px';
     els.frame.classList.toggle('is-zoomed', z > 1.001);
+    els.stageWrap.classList.toggle('is-zoomed', z > 1.001);
   }
 
   /* 다시 그리지 않고 크기만 바꾸는 미리보기 (핀치·휠 확대 중) */
@@ -382,23 +380,6 @@
     if (!els.jumpForm) return;
     els.jumpForm.hidden = true;
     els.pageInd.setAttribute('aria-expanded', 'false');
-  }
-
-  /* ------------------------------------------------------------------
-     안내 힌트
-     ------------------------------------------------------------------ */
-
-  function maybeShowHint() {
-    if (state.hintShown) return;
-    state.hintShown = true;
-    var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    els.hint.textContent = coarse ? '좌우로 밀어 쪽을 넘겨요' : '← → 키로 쪽을 넘겨요';
-    window.setTimeout(function () { els.hint.classList.add('is-on'); }, 380);
-    window.setTimeout(function () { els.hint.classList.remove('is-on'); }, 3400);
-  }
-
-  function hideHint() {
-    els.hint.classList.remove('is-on');
   }
 
   /* ------------------------------------------------------------------
@@ -555,7 +536,6 @@
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     try { els.shield.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    hideHint();
     if (pointers.size === 1) {
       gesture = {
         mode: 'tap',
@@ -712,8 +692,8 @@
      ------------------------------------------------------------------ */
 
   function bindUI() {
-    els.prevBtn.addEventListener('click', prev);
-    els.nextBtn.addEventListener('click', next);
+    els.navPrev.forEach(function (b) { b.addEventListener('click', prev); });
+    els.navNext.forEach(function (b) { b.addEventListener('click', next); });
 
     els.tabs.forEach(function (tab, i) {
       tab.addEventListener('click', function () {
