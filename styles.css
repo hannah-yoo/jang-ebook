@@ -354,7 +354,7 @@ p { margin: 0; }
   width: 0;
   height: 0;
   background: var(--white);
-  box-shadow: var(--shadow);
+  box-shadow: 0 0 0 1px rgba(32, 30, 27, .07), var(--shadow);
   line-height: 0;
   overflow: hidden;
   transition: opacity .14s ease;
@@ -419,8 +419,8 @@ p { margin: 0; }
   transition: opacity .15s ease, color .15s ease;
 }
 
-.edge-prev { left: 0; }
-.edge-next { right: 0; }
+.edge-prev { left: max(0px, calc(50% - var(--page-w, 0px) / 2 - 46px)); }
+.edge-next { right: max(0px, calc(50% - var(--page-w, 0px) / 2 - 46px)); }
 
 .edge:hover:not(:disabled) { opacity: 1; color: var(--ink); }
 .edge:disabled { opacity: .12; cursor: default; }

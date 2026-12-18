@@ -163,6 +163,7 @@
 
       els.frame.style.width = cssW + 'px';
       els.frame.style.height = cssH + 'px';
+      els.stageWrap.style.setProperty('--page-w', cssW + 'px');
       els.frame.classList.toggle('is-zoomed', state.zoom > 1.001);
       els.stageWrap.classList.toggle('is-zoomed', state.zoom > 1.001);
       els.canvas.style.width = cssW + 'px';
@@ -315,6 +316,7 @@
     var cssH = Math.max(1, Math.round(state.ptH * state.fitScale * z));
     els.frame.style.width = cssW + 'px';
     els.frame.style.height = cssH + 'px';
+    els.stageWrap.style.setProperty('--page-w', cssW + 'px');
     els.canvas.style.width = cssW + 'px';
     els.canvas.style.height = cssH + 'px';
     els.frame.classList.toggle('is-zoomed', z > 1.001);
